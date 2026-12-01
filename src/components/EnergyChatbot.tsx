@@ -82,12 +82,17 @@ function renderFormattedText(text: string): ReactNode[] {
   return elements;
 }
 
+function createChatSessionId(): string {
+  return `eb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export function EnergyChatbot({
   isOpen,
   onOpenChange,
   pendingPrompt,
   onConsumePendingPrompt,
 }: EnergyChatbotProps) {
+  const [sessionId, setSessionId] = useState<string>(() => createChatSessionId());
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -98,6 +103,8 @@ export function EnergyChatbot({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const messagesRef = useRef<ChatMessage[]>(messages);
   messagesRef.current = messages;
+  const sessionIdRef = useRef<string>(sessionId);
+  sessionIdRef.current = sessionId;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -136,7 +143,10 @@ export function EnergyChatbot({
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: apiMessages }),
+        body: JSON.stringify({
+          sessionId: sessionIdRef.current,
+          messages: apiMessages,
+        }),
       });
 
       const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
@@ -196,6 +206,7 @@ export function EnergyChatbot({
   };
 
   const handleReset = () => {
+    setSessionId(createChatSessionId());
     setMessages([WELCOME_MESSAGE]);
     setErrorMessage(null);
     setLastFailedPrompt(null);

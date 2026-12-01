@@ -3,7 +3,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { generateEnergyChatReply } from './server/geminiChat.ts';
+import { sendMessageToN8nWebhook } from './server/n8nChat.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,8 +20,8 @@ async function startServer() {
 
   app.post('/api/chat', async (req, res) => {
     try {
-      const { messages } = req.body ?? {};
-      const result = await generateEnergyChatReply(messages);
+      const { messages, sessionId } = req.body ?? {};
+      const result = await sendMessageToN8nWebhook(messages, sessionId);
       res.json(result);
     } catch (error) {
       const err = error as Error & {

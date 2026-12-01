@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { generateEnergyChatReply } from '../server/geminiChat.ts';
+import { sendMessageToN8nWebhook } from '../server/n8nChat.ts';
 
 interface VercelRequest extends IncomingMessage {
   body?: unknown;
@@ -30,7 +30,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       payload = req.body as Record<string, unknown>;
     }
 
-    const result = await generateEnergyChatReply(payload.messages);
+    const result = await sendMessageToN8nWebhook(payload.messages, payload.sessionId);
     res.status(200).json(result);
   } catch (error) {
     const err = error as Error & {
