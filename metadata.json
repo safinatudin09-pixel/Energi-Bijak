@@ -1,0 +1,6 @@
+{
+  "name": "Energi Bijak — Hemat Energi, Selamatkan Bumi",
+  "description": "Kampanye nasional efisiensi energi dengan panduan aksi nyata, kalkulator penghematan listrik PLN, ikrar komunitas, dan asisten chatbot Energi Bijak.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
